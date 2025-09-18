@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tic Tac Toe Game</title>
+  <style>
+    /* 🌈 New Rainbow Background */
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(270deg, #ff0080, #ff8c00, #40e0d0, #8a2be2, #ff1493);
+      background-size: 1000% 1000%;
+      animation: rainbowBG 18s ease infinite;
+      font-family: "Poppins", sans-serif;
+    }
+
+    @keyframes rainbowBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .container {
+      text-align: center;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 20px 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      color: white;
+    }
+
+    h1 {
+      margin-bottom: 15px;
+      font-size: 2rem;
+      color: #ffeb3b;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.6);
+    }
+
+    .mode-buttons {
+      margin-bottom: 20px;
+    }
+
+    .mode-buttons button {
+      background: #ff4081;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      margin: 5px;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .mode-buttons button:hover {
+      background: #e91e63;
+      transform: scale(1.05);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      gap: 8px;
+      justify-content: center;
+      margin: 20px auto;
+    }
+
+    .cell {
+      width: 100px;
+      height: 100px;
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #fff;
+      background: rgba(255,255,255,0.1);
+      border: 2px solid white;
+      border-radius: 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .cell:hover {
+      background: rgba(255,255,255,0.3);
+    }
+
+    .winner {
+      background: limegreen !important;
+      color: black !important;
+      animation: glow 1s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { box-shadow: 0 0 10px #00ff00; }
+      to { box-shadow: 0 0 25px #00ff00; }
+    }
+
+    .status {
+      margin: 15px;
+      font-size: 1.2rem;
+    }
+
+    .reset {
+      margin-top: 10px;
+      padding: 10px 18px;
+      border: none;
+      background: #4caf50;
+      color: white;
+      font-size: 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .reset:hover {
+      background: #2e7d32;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Tic Tac Toe</h1>
+    <div class="mode-buttons">
+      <button onclick="setMode('player')">2 Players</button>
+      <button onclick="setMode('computer')">Vs Computer</button>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="status" id="status">Choose a mode to start!</div>
+    <button class="reset" onclick="resetGame()">Reset Game</button>
+  </div>
+
+  <script>
+    const boardEl = document.getElementById("board");
+    const statusEl = document.getElementById("status");
+    let board, currentPlayer, gameOver, mode;
+
+    function setMode(selectedMode) {
+      mode = selectedMode;
+      resetGame();
+      statusEl.textContent = mode === "player" 
+        ? "2 Player Mode: Player X's turn" 
+        : "Vs Computer: You are X!";
+    }
+
+    function createBoard() {
+      boardEl.innerHTML = "";
+      board = Array(9).fill("");
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+        cell.dataset.index = i;
+        cell.addEventListener("click", handleCellClick);
+        boardEl.appendChild(cell);
+      }
+    }
+
+    function handleCellClick(e) {
+      const index = e.target.dataset.index;
+      if (board[index] !== "" || gameOver) return;
+
+      board[index] = currentPlayer;
+      e.target.textContent = currentPlayer;
+
+      if (checkWinner()) {
+        statusEl.textContent = `Player ${currentPlayer} Wins! 🎉`;
+        gameOver = true;
+        return;
+      } else if (board.every(cell => cell !== "")) {
+        statusEl.textContent = "It's a Draw! 🤝";
+        gameOver = true;
+        return;
+      }
+
+      currentPlayer = currentPlayer === "X" ? "O" : "X";
+      statusEl.textContent = `Player ${currentPlayer}'s Turn`;
+
+      if (mode === "computer" && currentPlayer === "O" && !gameOver) {
+        setTimeout(computerMove, 500);
+      }
+    }
+
+    function computerMove() {
+      let emptyCells = board.map((val, idx) => val === "" ? idx : null).filter(v => v !== null);
+      let choice = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+      board[choice] = "O";
+      const cell = document.querySelector(`[data-index='${choice}']`);
+      cell.textContent = "O";
+
+      if (checkWinner()) {
+        statusEl.textContent = "Computer Wins! 🤖";
+        gameOver = true;
+        return;
+      } else if (board.every(cell => cell !== "")) {
+        statusEl.textContent = "It's a Draw! 🤝";
+        gameOver = true;
+        return;
+      }
+
+      currentPlayer = "X";
+      statusEl.textContent = "Your Turn (X)";
+    }
+
+    function checkWinner() {
+      const winPatterns = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+      ];
+      for (let pattern of winPatterns) {
+        const [a,b,c] = pattern;
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+          // Highlight winning cells
+          document.querySelector(`[data-index='${a}']`).classList.add("winner");
+          document.querySelector(`[data-index='${b}']`).classList.add("winner");
+          document.querySelector(`[data-index='${c}']`).classList.add("winner");
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function resetGame() {
+      createBoard();
+      currentPlayer = "X";
+      gameOver = false;
+      statusEl.textContent = mode 
+        ? (mode === "player" ? "2 Player Mode: Player X's turn" : "Vs Computer: You are X!") 
+        : "Choose a mode to start!";
+    }
+
+    // Initialize
+    createBoard();
+  </script>
+</body>
+</html>
